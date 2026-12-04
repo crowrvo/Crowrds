@@ -72,7 +72,18 @@
   font-size: 0.75rem;
 }
 
-.discard-stack { position: relative; min-width: calc(76px * var(--card-k, 1)); min-height: calc(108px * var(--card-k, 1)); border-radius: 14px; transition: box-shadow 0.3s ease; }
+/* Mesmo tamanho/raio da carta para o anel de cor abraçar a carta sem folga */
+.discard-stack {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(68px * var(--card-k, 1));
+  height: calc(100px * var(--card-k, 1));
+  border-radius: calc(12px * var(--card-k, 1));
+  transition: box-shadow 0.3s ease;
+}
+.discard-stack > .card { margin: 0; flex: none; }
 .discard-stack.color-ring {
   box-shadow: 0 0 0 4px var(--active-color), 0 0 26px var(--active-color);
 }
