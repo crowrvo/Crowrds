@@ -1,6 +1,6 @@
 # Crowrd — Cards & Corvo (multiplayer P2P estilo UNO)
 
-Crowrd é um jogo de cartas multiplayer para até 4 jogadores, 100% estático: não há
+Crowrd é um jogo de cartas multiplayer para até 8 jogadores, 100% estático: não há
 servidor de jogo. Quem cria a sala vira o **Host**, e o Host roda no
 navegador de quem criou. Os demais entram por link de convite e se conectam
 ao Host via **WebRTC** (PeerJS).
@@ -60,7 +60,7 @@ npm test
 
 Cobre: validação central de jogadas (`canPlayCard`), acúmulo de +2/+4,
 Compra da Misericórdia, jogada em cadeia por número, turnos/direção,
-limite de 4 jogadores, privacidade das mãos adversárias, condição de
+limite de 8 jogadores, privacidade das mãos adversárias, condição de
 vitória e o Desafio UNO.
 
 ## Arquitetura
@@ -115,3 +115,10 @@ para destacar cartas jogáveis; o Host sempre revalida.
   declarado ao Host; aceito como trade-off do modelo P2P.
 - **Penalidade por não declarar UNO:** o desafio substitui a declaração
   manual; não há botão de UNO.
+
+## Jogadores e baralhos
+
+A sala aceita de 2 a 8 jogadores. O número de baralhos de 108 cartas é
+`ceil(jogadores / 4)`: 1 a 4 jogadores usam 1 baralho; 5 a 8 usam 2 baralhos
+(216 cartas, com ids únicos). As constantes (`MAX_PLAYERS`, `PLAYERS_PER_DECK`)
+ficam em `public/shared/MessageProtocol.js`.

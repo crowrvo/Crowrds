@@ -37,6 +37,10 @@
   box-shadow: 0 0 0 2px rgba(79,209,197,0.35), 0 0 20px rgba(79,209,197,0.25);
 }
 .opponent.offline { opacity: 0.45; }
+.opponents-row.compact { gap: 8px; }
+.opponent.compact { min-width: 72px; padding: 6px 10px; gap: 2px; }
+.opponent.compact .name { max-width: 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.opponent .card-count { font-size: 1rem; font-weight: 800; }
 .opponent .name { font-size: 0.8rem; font-weight: 600; }
 .opponent .hidden-cards { display: flex; }
 .opponent .hidden-cards .card { width: calc(26px * var(--opp-k)); height: calc(38px * var(--opp-k)); margin-left: calc(-14px * var(--opp-k)); }
@@ -216,8 +220,18 @@
   .opponent { min-width: 70px; padding: 8px 10px; }
   .table { padding: 10px; }
   .opponents-row { gap: 8px; }
+  .opponents-row.compact { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 4px 0; }
+  .opponent.compact { min-width: 0; padding: 4px 6px; }
+  .opponent.compact .name { max-width: 100%; font-size: 0.7rem; }
   .direction-ring-wrap { width: 200px; height: 200px; }
   .debt-indicator { top: -40px; font-size: 0.75rem; padding: 4px 10px; }
 }
 
 .screen-victory .fx-confetti { position: fixed; z-index: 5; }
+
+/* Celular: botão "🪶 Cartas" vira só a pena e a fileira de oponentes reserva espaço para ele */
+@media (max-width: 700px) {
+  .screen-game .card-size-toggle { min-width: 36px; min-height: 36px; padding: 0; font-size: 0; }
+  .screen-game .card-size-toggle span { font-size: 1.1rem; }
+  .opponents-row, .opponents-row.compact { padding-right: 44px; }
+}

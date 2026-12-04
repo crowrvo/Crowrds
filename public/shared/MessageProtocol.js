@@ -32,7 +32,14 @@ export const MessageType = Object.freeze({
   PONG: 'PONG'
 });
 
-export const MAX_PLAYERS = 4;
+// Limites da sala (fonte única). 1 baralho (108 cartas) a cada PLAYERS_PER_DECK jogadores.
+export const MAX_PLAYERS = 8;
+export const PLAYERS_PER_DECK = 4;
+export const COMPACT_OPPONENTS_THRESHOLD = 4;
+
+export function deckCountFor(playerCount) {
+  return Math.max(1, Math.ceil(playerCount / PLAYERS_PER_DECK));
+}
 
 export const AnimationEvent = Object.freeze({
   CARD_PLAYED: 'CARD_PLAYED',

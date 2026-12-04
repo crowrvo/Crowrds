@@ -6,7 +6,7 @@ import { createGameState, createPlayerView } from './GameState.js';
 import { createPlayer, findPlayer } from './Player.js';
 import { buildStandardDeck, shuffle } from './Deck.js';
 import { CardType, isWildCard } from './Card.js';
-import { UnoOutcome, UnoReason } from '../shared/MessageProtocol.js';
+import { UnoOutcome, UnoReason, MAX_PLAYERS, deckCountFor } from '../shared/MessageProtocol.js';
 import {
   createUnoChallenge,
   recordResponse,
@@ -24,7 +24,6 @@ import {
   checkWinner
 } from './ActionResolver.js';
 
-const MAX_PLAYERS = 4;
 const STARTING_HAND_SIZE = 7;
 const UNO_PENALTY_CARDS = 2;
 
@@ -45,7 +44,7 @@ export class GameEngine {
 
   addPlayer(id, name, { isHost = false } = {}) {
     if (this.state.players.length >= MAX_PLAYERS) {
-      throw new GameError('A sala está cheia. Limite máximo: 4 jogadores.');
+      throw new GameError(`A sala está cheia. Limite máximo: ${MAX_PLAYERS} jogadores.`);
     }
     if (findPlayer(this.state.players, id)) {
       throw new GameError('Jogador já está na sala.');
@@ -126,7 +125,7 @@ export class GameEngine {
     }
     this._resetRoundState();
 
-    let deck = shuffle(buildStandardDeck(), this.rng);
+    let deck = shuffle(buildStandardDeck(deckCountFor(this.state.players.length)), this.rng);
 
     for (const player of this.state.players) {
       player.hand = deck.splice(0, STARTING_HAND_SIZE);

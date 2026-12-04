@@ -5,6 +5,7 @@ import { MessageType, AnimationEvent } from '../../shared/MessageProtocol.js';
 import { canPlayCard } from '../../engine/CardValidator.js';
 import { flyCard, pulseColor, burst, stamp, shake, banner } from '../fx/fx.js';
 import CardViewComp from './CardView.js';
+import { COMPACT_OPPONENTS_THRESHOLD } from '../../shared/MessageProtocol.js';
 import OpponentCardComp from './OpponentCard.js';
 import ColorPickerModalComp from './ColorPickerModal.js';
 import CardSizeControlComp from './CardSizeControl.js';
@@ -71,6 +72,8 @@ export default {
     const opponents = computed(() =>
       (props.game.players || []).filter((p) => p.id !== props.myPlayerId)
     );
+
+    const compactOpponents = computed(() => opponents.value.length > COMPACT_OPPONENTS_THRESHOLD);
 
     const turnLabel = computed(() => {
       if (isMyTurn.value) return 'Sua vez!';
@@ -311,6 +314,7 @@ export default {
       isMyTurn,
       waitingColorChoice,
       opponents,
+      compactOpponents,
       turnLabel,
       isPlayable,
       toggleSelect,
@@ -325,12 +329,13 @@ export default {
     <section class="screen screen-game active" ref="rootEl">
       <div class="table">
         <CardSizeControlComp variant="popover" />
-        <div class="opponents-row">
+        <div class="opponents-row" :class="{ compact: compactOpponents }">
           <OpponentCardComp
             v-for="p in opponents"
             :key="p.id"
             :player="p"
             :is-active-turn="p.id === game.currentPlayerId"
+            :compact="compactOpponents"
           />
         </div>
 

@@ -179,7 +179,7 @@ test('resume com token desconhecido -> SESSION_EXPIRED', async () => {
   assert.equal(room.engine.state.players.length, 2);
 });
 
-test('sala inexistente e sala cheia retornam códigos', async () => {
+test('sala inexistente e sala cheia (rejeita o nono jogador) retornam códigos', async () => {
   const { room } = makeRoom();
   const host = makeClient(room, { isLocal: true });
   host.send(MessageType.JOIN_ROOM, { isCreating: true, name: 'Host' });
@@ -189,7 +189,7 @@ test('sala inexistente e sala cheia retornam códigos', async () => {
   await tick();
   assert.equal(wrong.last(MessageType.ERROR).code, ErrorCode.ROOM_NOT_FOUND);
 
-  for (let i = 0; i < 3; i += 1) {
+  for (let i = 0; i < 7; i += 1) {
     const g = makeClient(room);
     g.send(MessageType.JOIN_ROOM, { code: 'ABC234', name: `G${i}` });
     await tick();

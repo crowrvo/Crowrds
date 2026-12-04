@@ -2,9 +2,16 @@
 import { Color, CardType, createCard, createNumberCard } from './Card.js';
 
 /**
- * Constrói um baralho padrão de 108 cartas (estilo UNO).
+ * Constrói `deckCount` baralhos padrão de 108 cartas (estilo UNO). Ids são únicos
+ * entre baralhos (contador global + sufixo aleatório em Card.js).
  */
-export function buildStandardDeck() {
+export function buildStandardDeck(deckCount = 1) {
+  const cards = [];
+  for (let d = 0; d < deckCount; d += 1) cards.push(...buildSingleDeck());
+  return cards;
+}
+
+function buildSingleDeck() {
   const cards = [];
   const colors = Object.values(Color);
 

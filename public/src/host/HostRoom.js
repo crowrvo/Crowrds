@@ -483,7 +483,7 @@ export class HostRoom {
       return;
     }
     if (engine.state.players.length >= MAX_PLAYERS) {
-      this._sendError(conn, 'A sala está cheia. Limite máximo: 4 jogadores.', ErrorCode.ROOM_FULL);
+      this._sendError(conn, `A sala está cheia. Limite máximo: ${MAX_PLAYERS} jogadores.`, ErrorCode.ROOM_FULL);
       return;
     }
     if (engine.state.status !== 'WAITING') {

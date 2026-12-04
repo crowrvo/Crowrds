@@ -9,19 +9,43 @@ test('baralho padrão possui 108 cartas', () => {
   assert.equal(buildStandardDeck().length, 108);
 });
 
+ 
+function startWith(n) {
+  const engine = new GameEngine();
+  for (let i = 0; i < n; i += 1) engine.addPlayer(`p${i}`, `P${i}`, { isHost: i === 0 });
+  engine.start();
+  return engine;
+}
+
+test('4 jogadores usam 1 baralho (108 cartas)', () => {
+  const s = startWith(4).state;
+  assert.equal(s.deck.length + s.discardPile.length + s.players.reduce((a, p) => a + p.hand.length, 0), 108);
+});
+
+test('5 jogadores usam 2 baralhos (216 cartas) com ids únicos', () => {
+  const s = startWith(5).state;
+  const all = [...s.deck, ...s.discardPile, ...s.players.flatMap((p) => p.hand)];
+  assert.equal(all.length, 216);
+  assert.equal(new Set(all.map((c) => c.id)).size, 216);
+  assert.equal(new Set(buildStandardDeck(2).map((c) => c.id)).size, 216);
+});
+
+test('8 jogadores recebem 7 cartas cada e o nono é rejeitado', () => {
+  const engine = startWith(8);
+  for (const p of engine.state.players) assert.equal(p.hand.length, 7);
+  assert.throws(() => engine.addPlayer('p9', 'P9'));
+});
+
 test('shuffle preserva a quantidade de cartas', () => {
   const deck = buildStandardDeck();
   const shuffled = shuffle(deck, () => 0.37);
   assert.equal(shuffled.length, deck.length);
 });
 
-test('sala rejeita o quinto jogador', () => {
+test('sala rejeita o nono jogador', () => {
   const engine = new GameEngine();
-  engine.addPlayer('p1', 'P1');
-  engine.addPlayer('p2', 'P2');
-  engine.addPlayer('p3', 'P3');
-  engine.addPlayer('p4', 'P4');
-  assert.throws(() => engine.addPlayer('p5', 'P5'), /cheia/i);
+  for (let i = 1; i <= 8; i += 1) engine.addPlayer(`p${i}`, `P${i}`);
+  assert.throws(() => engine.addPlayer('p9', 'P9'), /cheia/i);
 });
 
 test('início de partida distribui 7 cartas para cada jogador', () => {

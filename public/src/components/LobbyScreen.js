@@ -2,7 +2,7 @@
 const { ref, reactive, computed, watch } = Vue;
 
 import CardSizeControlComp from './CardSizeControl.js';
-import { MessageType } from '../../shared/MessageProtocol.js';
+import { MessageType, MAX_PLAYERS } from '../../shared/MessageProtocol.js';
 
 export default {
   name: 'LobbyScreen',
@@ -85,7 +85,7 @@ export default {
       navigator.clipboard?.writeText(props.inviteUrl).catch(() => {});
     }
 
-    return { ready, rules, canStart, toggleReady, sendRules, startGame, copyLink };
+    return { maxPlayers: MAX_PLAYERS, ready, rules, canStart, toggleReady, sendRules, startGame, copyLink };
   },
   template: `
     <section class="screen active">
@@ -98,6 +98,7 @@ export default {
         </div>
         <p class="hint">Compartilhe este link com seus amigos para que entrem na sala. O Host precisa manter esta aba aberta.</p>
 
+        <p class="hint">Jogadores {{ (lobby.players || []).length }}/{{ maxPlayers }}</p>
         <ul class="player-list">
           <li v-for="p in lobby.players" :key="p.id">
             <span class="player-name">
