@@ -6,7 +6,11 @@ import { pick } from '../crow/lines.js';
 const { ref, shallowRef, watch, computed, onMounted, onBeforeUnmount } = Vue;
 
 const STORE_KEY = 'crowrd-crow-hidden';
-const SPEECH_MS = 2200;
+// Tempo do balão: base + tempo de leitura proporcional ao tamanho da fala.
+const SPEECH_BASE_MS = 3200;
+const SPEECH_PER_CHAR_MS = 45;
+const SPEECH_MAX_MS = 6500;
+const speechMs = (txt) => Math.min(SPEECH_MAX_MS, SPEECH_BASE_MS + String(txt || '').length * SPEECH_PER_CHAR_MS);
 const MAX_QUEUE = 3;
 const IMG_IDLE = 'assets/crow/crow.png';
 const IMG_TALK = 'assets/crow/crow-talk.png';
@@ -110,7 +114,7 @@ export default {
       text.value = current.text;
       speaking.value = true;
       if (current.strong) doHop();
-      timer = setTimeout(next, SPEECH_MS);
+      timer = setTimeout(next, speechMs(current.text));
     }
 
     function enqueue(txt, prio = PRIO.generic, strong = false) {

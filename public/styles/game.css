@@ -1,6 +1,7 @@
 .screen-game.active { display: block; padding: 0; }
 
 .table {
+  overflow-x: hidden;
   height: 100vh;
   height: 100dvh;
   display: flex;
@@ -38,7 +39,7 @@
 .opponent.offline { opacity: 0.45; }
 .opponent .name { font-size: 0.8rem; font-weight: 600; }
 .opponent .hidden-cards { display: flex; }
-.opponent .hidden-cards .card { width: 26px; height: 38px; margin-left: -14px; }
+.opponent .hidden-cards .card { width: calc(26px * var(--opp-k)); height: calc(38px * var(--opp-k)); margin-left: calc(-14px * var(--opp-k)); }
 .opponent .hidden-cards .card:first-child { margin-left: 0; }
 .opponent .uno-flag {
   font-size: 0.65rem;
@@ -71,7 +72,7 @@
   font-size: 0.75rem;
 }
 
-.discard-stack { position: relative; min-width: 76px; min-height: 108px; border-radius: 14px; transition: box-shadow 0.3s ease; }
+.discard-stack { position: relative; min-width: calc(76px * var(--card-k, 1)); min-height: calc(108px * var(--card-k, 1)); border-radius: 14px; transition: box-shadow 0.3s ease; }
 .discard-stack.color-ring {
   box-shadow: 0 0 0 4px var(--active-color), 0 0 26px var(--active-color);
 }
@@ -130,11 +131,18 @@
 
 .hand {
   display: flex;
-  justify-content: center;
-  padding: 10px 0;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  width: 100%;
   max-width: 100%;
+  padding: 24px 12px 10px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
 }
+/* centraliza sem cortar o inicio quando transborda */
+.hand::before, .hand::after { content: ''; margin: auto; }
+.hand > .card { flex: 0 0 auto; scroll-snap-align: center; }
 
 .modal {
   position: fixed;
@@ -192,6 +200,7 @@
 @keyframes toast-out { to { opacity: 0; transform: translateY(-8px);} }
 
 @media (max-width: 700px) {
+  .hand { padding-left: 6px; padding-right: 6px; }
   .center-area { gap: 20px; }
   .opponent { min-width: 70px; padding: 8px 10px; }
   .table { padding: 10px; }

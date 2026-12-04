@@ -7,16 +7,21 @@ import { flyCard, pulseColor, burst, stamp, shake, banner } from '../fx/fx.js';
 import CardViewComp from './CardView.js';
 import OpponentCardComp from './OpponentCard.js';
 import ColorPickerModalComp from './ColorPickerModal.js';
+import CardSizeControlComp from './CardSizeControl.js';
 import UnoChallengeOverlayComp from './UnoChallengeOverlay.js';
 
 const COLOR_VARS = { RED: 'var(--red)', BLUE: 'var(--blue)', GREEN: 'var(--green)', YELLOW: 'var(--yellow)' };
-const CARD_W = 68;
-const CARD_H = 100;
+const CARD_W_BASE = 68;
+const CARD_H_BASE = 100;
 const RESULT_HOLD_MS = 2600;
 
 // Retângulo de tamanho de carta centrado em el (ou null).
 function cardRectAt(el) {
   if (!el || !el.getBoundingClientRect) return null;
+  const k = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--card-scale')) || 1;
+  const m = window.matchMedia && window.matchMedia('(max-width: 700px)').matches ? 0.82 : 1;
+  const CARD_W = CARD_W_BASE * k * m;
+  const CARD_H = CARD_H_BASE * k * m;
   const r = el.getBoundingClientRect();
   const cx = r.left + r.width / 2;
   const cy = r.top + r.height / 2;
@@ -25,7 +30,7 @@ function cardRectAt(el) {
 
 export default {
   name: 'GameScreen',
-  components: { CardViewComp, OpponentCardComp, ColorPickerModalComp, UnoChallengeOverlayComp },
+  components: { CardSizeControlComp, CardViewComp, OpponentCardComp, ColorPickerModalComp, UnoChallengeOverlayComp },
   props: {
     client: { type: Object, required: true },
     myPlayerId: { type: String, required: true },
@@ -319,6 +324,7 @@ export default {
   template: `
     <section class="screen screen-game active" ref="rootEl">
       <div class="table">
+        <CardSizeControlComp variant="popover" />
         <div class="opponents-row">
           <OpponentCardComp
             v-for="p in opponents"

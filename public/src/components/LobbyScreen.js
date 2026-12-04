@@ -1,10 +1,12 @@
 // public/src/components/LobbyScreen.js
 const { ref, reactive, computed, watch } = Vue;
 
+import CardSizeControlComp from './CardSizeControl.js';
 import { MessageType } from '../../shared/MessageProtocol.js';
 
 export default {
   name: 'LobbyScreen',
+  components: { CardSizeControlComp },
   props: {
     client: { type: Object, required: true },
     isHost: { type: Boolean, required: true },
@@ -115,6 +117,11 @@ export default {
           <label><input type="checkbox" v-model="rules.allowDrawTwoOnDrawFour" @change="sendRules" /> +2 sobre +4 acumula</label>
           <label><input type="checkbox" v-model="rules.chainPlay" @change="sendRules" /> Jogada em cadeia por número</label>
           <label><input type="checkbox" v-model="rules.mercyDraw" @change="sendRules" /> Compra da Misericórdia</label>
+        </div>
+
+        <div class="a11y-section">
+          <h3>Acessibilidade</h3>
+          <CardSizeControlComp variant="inline" />
         </div>
 
         <div class="lobby-actions">

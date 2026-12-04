@@ -1,7 +1,14 @@
+:root {
+  --card-scale: 1;
+  --card-mobile: 1;
+  --card-k: calc(var(--card-scale, 1) * var(--card-mobile, 1));
+  --opp-k: calc((1 + (var(--card-scale, 1) - 1) * 0.5) * var(--card-mobile, 1));
+}
+
 .card {
-  width: 68px;
-  height: 100px;
-  border-radius: 12px;
+  width: calc(68px * var(--card-k));
+  height: calc(100px * var(--card-k));
+  border-radius: calc(12px * var(--card-k));
   border: 2px solid rgba(255,255,255,0.15);
   box-shadow: 0 6px 14px rgba(0,0,0,0.4);
   display: flex;
@@ -9,14 +16,14 @@
   justify-content: center;
   position: relative;
   font-weight: 800;
-  font-size: 1.4rem;
+  font-size: calc(1.4rem * var(--card-k));
   color: white;
   user-select: none;
   transition: transform 0.15s ease, box-shadow 0.15s ease, margin 0.15s ease;
 }
 
 .hand .card {
-  margin-left: -22px;
+  margin-left: calc(-22px * var(--card-k));
   cursor: pointer;
 }
 .hand .card:first-child { margin-left: 0; }
@@ -41,11 +48,11 @@
 }
 
 .card.small {
-  width: 34px;
-  height: 50px;
-  font-size: 0.9rem;
+  width: calc(34px * var(--opp-k));
+  height: calc(50px * var(--opp-k));
+  font-size: calc(0.9rem * var(--opp-k));
 }
-.card.small .corner { font-size: 0.5rem; }
+.card.small .corner { font-size: calc(0.5rem * var(--opp-k)); }
 
 .card-back {
   background:
@@ -55,14 +62,14 @@
 .card-back::after {
   content: '★';
   color: rgba(255,255,255,0.85);
-  font-size: 1.2rem;
+  font-size: calc(1.2rem * var(--card-k));
 }
 
 .card .corner {
   position: absolute;
-  top: 4px;
-  left: 6px;
-  font-size: 0.7rem;
+  top: calc(4px * var(--card-k));
+  left: calc(6px * var(--card-k));
+  font-size: calc(0.7rem * var(--card-k));
   opacity: 0.85;
 }
 
@@ -74,13 +81,14 @@
   100% { transform: scale(1); }
 }
 
+/* mobile: fator 0.82 multiplicado pela escala do usuario (via --card-k) */
 @media (max-width: 700px) {
-  .card { width: 56px; height: 82px; font-size: 1.2rem; border-radius: 10px; }
-  .hand .card { margin-left: -26px; }
+  :root { --card-mobile: 0.82; }
+  .hand .card { margin-left: calc(-26px * var(--card-k)); }
+  .hand .card:first-child { margin-left: 0; }
   .hand .card:hover { transform: none; }
   .hand .card.selected { transform: translateY(-16px); }
-  .card.small { width: 28px; height: 42px; font-size: 0.8rem; }
-  .opponent .hidden-cards .card { width: 22px; height: 32px; margin-left: -12px; }
+  .opponent .hidden-cards .card { width: calc(22px * var(--opp-k)); height: calc(32px * var(--opp-k)); margin-left: calc(-12px * var(--opp-k)); }
 }
 
 .card.playing {

@@ -1,0 +1,58 @@
+/* Controle de tamanho das cartas (acessibilidade) */
+.card-size--popover {
+  position: fixed;
+  top: 8px;
+  right: 8px;
+  z-index: 40;
+}
+.card-size-toggle {
+  min-width: 40px;
+  min-height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: rgba(22,26,36,0.75);
+  color: var(--text-1, #fff);
+  font-weight: 800;
+  font-size: 0.85rem;
+  padding: 0 10px;
+  cursor: pointer;
+  opacity: 0.85;
+}
+.card-size-toggle:hover, .card-size-toggle:focus-visible, .card-size-toggle[aria-expanded="true"] { opacity: 1; }
+.card-size-toggle:focus-visible, .card-size-opt:focus-visible { outline: 2px solid var(--accent-2, #4fd1c5); outline-offset: 2px; }
+
+.card-size-group { display: flex; gap: 6px; }
+.card-size-pop {
+  position: absolute;
+  top: 46px;
+  right: 0;
+  padding: 8px;
+  background: var(--bg-1, #161a24);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+  animation: card-size-in 0.15s ease-out;
+}
+.card-size-opt {
+  min-height: 40px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-1, #fff);
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.card-size-opt[aria-checked="true"] {
+  background: var(--accent-2, #4fd1c5);
+  border-color: var(--accent-2, #4fd1c5);
+  color: #06201d;
+}
+.a11y-section { margin-top: 14px; }
+.a11y-section h3 { margin: 0 0 8px; font-size: 0.95rem; }
+@keyframes card-size-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .card-size-pop { animation: none; }
+  .card-size-toggle, .card-size-opt { transition: none; }
+}
