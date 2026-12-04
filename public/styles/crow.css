@@ -1,17 +1,25 @@
-/* Corvo narrador (animações via transform no wrapper .crow-body / .crow-art) */
+/* Corvo narrador empoleirado na borda superior de um elemento ancora
+   (.hand-area no jogo, .panel nas demais telas). Garras na base exata. */
+.hand-area, .panel { position: relative; }
+
 .crow-pet {
-  position: fixed;
+  --crow-h: 110px;
+  position: absolute;
   left: 14px;
-  bottom: 14px;
+  bottom: 100%;
   z-index: 40;
-  width: 92px;
+  width: calc(var(--crow-h) * 0.914);
+  height: var(--crow-h);
   pointer-events: none;
 }
+.panel > .crow-pet { bottom: calc(100% + 1px); } /* assenta sobre a borda de 1px */
 .crow-pet > * { pointer-events: auto; }
+
 .crow-body {
   display: block;
-  width: 92px;
-  height: 92px;
+  position: relative;
+  width: 100%;
+  height: 100%;
   padding: 0;
   border: 0;
   background: none;
@@ -21,23 +29,38 @@
 .crow-body:focus-visible { outline: 2px solid var(--accent-2); border-radius: 12px; }
 .crow-art {
   display: block;
+  position: relative;
   width: 100%;
   height: 100%;
   transform-origin: 50% 100%;
-  transition: transform 0.35s ease;
-  animation: crow-breathe 3.4s ease-in-out infinite;
+  animation: crow-breathe 4.2s ease-in-out infinite;
 }
-.crow-art img, .crow-art svg { display: block; width: 100%; height: 100%; object-fit: contain; user-select: none; }
-.crow-pet.is-tilt .crow-art { transform: rotate(-8deg); }
-.crow-pet.is-speaking .crow-body { animation: crow-sway 0.32s ease-in-out 4; }
-.crow-pet.is-hop .crow-body { animation: crow-hop 0.6s ease-out; }
+.crow-art svg { display: block; width: 100%; height: 100%; }
+.crow-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: 50% 100%;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.crow-img-talk { opacity: 0; }
+.crow-img-talk.on { opacity: 1; }
+.crow-img-idle.off { opacity: 0; }
 
+.crow-pet.is-speaking .crow-body { animation: crow-bob 0.34s ease-in-out 4; }
+.crow-pet.is-hop .crow-body { animation: crow-hop 0.5s ease-out; }
+
+/* Balao: a direita e acima do bico (o corvo olha para a direita) */
 .crow-bubble {
   position: absolute;
-  left: 70px;
-  bottom: 74px;
+  left: 100%;
+  bottom: 62%;
+  margin-left: 2px;
   width: max-content;
-  max-width: min(260px, 70vw);
+  max-width: min(240px, calc(100vw - 150px));
   padding: 8px 12px;
   border-radius: 14px 14px 14px 4px;
   background: #fff;
@@ -54,39 +77,47 @@
 }
 .crow-bubble.show { opacity: 1; transform: none; }
 
+/* Silenciar: pequeno e discreto, no topo esquerdo do corvo */
 .crow-toggle {
   position: absolute;
-  top: -6px;
-  right: -2px;
-  width: 22px;
-  height: 22px;
+  top: 0;
+  left: -4px;
+  width: 18px;
+  height: 18px;
   padding: 0;
   border-radius: 50%;
   border: 1px solid var(--border);
   background: var(--bg-1);
   color: var(--text-1);
-  font-size: 0.8rem;
+  font-size: 0.7rem;
   line-height: 1;
   cursor: pointer;
-  opacity: 0.7;
+  opacity: 0.45;
 }
-.crow-toggle:hover { opacity: 1; }
-.crow-toggle-solo { position: static; width: 32px; height: 32px; font-size: 1rem; }
+.crow-toggle:hover, .crow-toggle:focus-visible { opacity: 1; }
+.crow-toggle-solo { position: absolute; left: 0; bottom: 0; top: auto; width: 28px; height: 28px; font-size: 0.95rem; opacity: 0.7; }
+.crow-pet:has(.crow-toggle-solo) { width: 28px; height: 28px; }
 
-@keyframes crow-breathe { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.03); } }
-@keyframes crow-sway { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-5deg) scale(1.03); } 75% { transform: rotate(5deg) scale(1.03); } }
-@keyframes crow-hop { 0% { transform: translateY(0); } 35% { transform: translateY(-18px) rotate(-4deg); } 70% { transform: translateY(0); } 85% { transform: translateY(-4px); } 100% { transform: translateY(0); } }
+/* Movimentos sutis; origem na base para as garras ficarem presas na borda */
+@keyframes crow-breathe { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.01); } }
+@keyframes crow-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px) scaleY(1.01); } }
+@keyframes crow-hop { 0% { transform: translateY(0); } 35% { transform: translateY(-9px); } 65% { transform: translateY(0) scaleY(0.99); } 100% { transform: translateY(0); } }
 
-/* Mobile: pequeno, na lateral, longe da mão de cartas e do botão de jogar */
 @media (max-width: 700px) {
-  .crow-pet { left: 6px; bottom: auto; top: 46%; width: 52px; }
-  .crow-body { width: 52px; height: 52px; }
-  .crow-bubble { left: 44px; bottom: 40px; max-width: 58vw; font-size: 0.75rem; padding: 6px 9px; }
-  .crow-pet.crow-screen-start, .crow-pet.crow-screen-lobby, .crow-pet.crow-screen-victory { top: auto; bottom: 8px; }
+  .crow-pet { --crow-h: 72px; left: 8px; }
+  .crow-bubble { font-size: 0.75rem; padding: 6px 9px; max-width: min(200px, calc(100vw - 110px)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .crow-art, .crow-body { animation: none !important; transition: none; }
-  .crow-pet.is-tilt .crow-art { transform: none; }
+  .crow-art, .crow-body { animation: none !important; }
   .crow-bubble { transition: none; }
 }
+
+/* Reserva espaço acima do painel para o corvo empoleirado não sair da tela */
+.screen:not(.screen-game) { padding-top: 140px; }
+@media (max-width: 700px) {
+  .screen:not(.screen-game) { padding-top: 100px; }
+}
+
+/* Contorno de luz para o corvo não sumir no fundo escuro */
+.crow-art img { filter: drop-shadow(0 0 1px rgba(200, 190, 255, .55)) drop-shadow(0 0 8px rgba(140, 120, 255, .30)); }

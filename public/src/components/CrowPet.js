@@ -1,7 +1,7 @@
 // public/src/components/CrowPet.js
 // Corvo narrador. Arte: PNG externo (assets/crow/crow.png) com fallback para
 // SVG inline original. Só observa props; não toca em lógica de jogo/host.
-const { ref, watch, computed, onBeforeUnmount } = Vue;
+const { ref, shallowRef, watch, computed, onMounted, onBeforeUnmount } = Vue;
 
 const STORE_KEY = 'crowrd-crow-hidden';
 const SPEECH_MS = 2200;
@@ -143,7 +143,7 @@ export default {
     const text = ref('');
     const speaking = ref(false);
     const hop = ref(false);
-    const tilt = ref(false);
+    const anchor = shallowRef(null); // elemento onde o corvo pousa (borda superior)
     const imgFailed = ref(false); // crow.png falhou -> SVG inline
     const talkFailed = ref(false); // crow-talk.png falhou -> usa crow.png
 
@@ -151,7 +151,6 @@ export default {
     let current = null;
     let timer = null;
     let hopTimer = null;
-    let tiltTimer = null;
     let lastDraw = null;
     let lastTurnPlayer = null;
     let lastScreen = null;
@@ -195,9 +194,6 @@ export default {
       text.value = current.text;
       speaking.value = true;
       if (current.strong) doHop();
-      tilt.value = Math.random() < 0.5;
-      clearTimeout(tiltTimer);
-      tiltTimer = setTimeout(() => { tilt.value = false; }, 1200);
       timer = setTimeout(next, SPEECH_MS);
     }
 
@@ -325,25 +321,27 @@ export default {
     }
 
     onBeforeUnmount(() => {
-      clearTimeout(timer); clearTimeout(hopTimer); clearTimeout(tiltTimer);
+      clearTimeout(timer); clearTimeout(hopTimer);
       if (lastDraw) clearTimeout(lastDraw.t);
     });
 
     const cls = computed(() => ({
       'is-speaking': speaking.value,
       'is-hop': hop.value,
-      'is-tilt': tilt.value,
       [`crow-screen-${props.screen}`]: true
     }));
-    const imgSrc = computed(() => (speaking.value && !talkFailed.value ? IMG_TALK : IMG_IDLE));
-    function onImgError() {
-      if (imgSrc.value === IMG_TALK) talkFailed.value = true;
-      else imgFailed.value = true;
-    }
+    const talkShown = computed(() => speaking.value && !talkFailed.value);
 
-    return { muted, text, speaking, cls, imgFailed, imgSrc, onImgError, toggle, poke };
+    // Pouso: game -> borda superior da mao; demais telas -> borda do painel.
+    const findAnchor = () => document.querySelector(props.screen === 'game' ? '.hand-area' : '.screen .panel');
+    onMounted(() => { anchor.value = findAnchor(); });
+    watch(() => props.screen, () => { anchor.value = null; }, { flush: 'pre' });
+    watch(() => props.screen, () => { anchor.value = findAnchor(); }, { flush: 'post' });
+
+    return { muted, text, speaking, cls, imgFailed, talkFailed, talkShown, anchor, IMG_IDLE, IMG_TALK, toggle, poke };
   },
   template: `
+    <Teleport v-if="anchor" :to="anchor">
     <aside class="crow-pet" :class="cls" aria-label="Corvo narrador">
       <button v-if="muted" class="crow-toggle crow-toggle-solo" type="button"
               title="Mostrar o Corvo" aria-label="Mostrar o Corvo" @click="toggle">🐦‍⬛</button>
@@ -351,7 +349,10 @@ export default {
         <div class="crow-bubble" :class="{ show: speaking }" aria-live="polite" role="status">{{ text }}</div>
         <button class="crow-body" type="button" aria-label="Corvo narrador (clique para uma frase)" @click="poke">
           <span class="crow-art">
-            <img v-if="!imgFailed" :src="imgSrc" alt="" draggable="false" @error="onImgError" />
+            <template v-if="!imgFailed">
+              <img class="crow-img crow-img-idle" :class="{ off: talkShown }" :src="IMG_IDLE" alt="" draggable="false" @error="imgFailed = true" />
+              <img v-if="!talkFailed" class="crow-img crow-img-talk" :class="{ on: talkShown }" :src="IMG_TALK" alt="" draggable="false" @error="talkFailed = true" />
+            </template>
             <svg v-else viewBox="0 0 120 120" width="100%" height="100%" aria-hidden="true">
               <path d="M78 92 L108 112 L92 84 Z" fill="#232338"/>
               <ellipse cx="58" cy="76" rx="32" ry="28" fill="#2d2d4a"/>
@@ -375,5 +376,6 @@ export default {
         <button class="crow-toggle" type="button" title="Silenciar o Corvo" aria-label="Silenciar o Corvo" @click="toggle">×</button>
       </template>
     </aside>
+    </Teleport>
   `
 };
