@@ -26,8 +26,8 @@ export default {
   template: `
     <section class="screen active">
       <div class="panel">
-        <h1 class="brand">🂠 Cartas</h1>
-        <p class="subtitle">Multiplayer online direto entre navegadores, sem servidor.</p>
+        <h1 class="brand">Crowrd</h1>
+        <p class="subtitle">Cards &amp; Corvo — multiplayer online direto entre navegadores, sem servidor.</p>
 
         <div class="field">
           <label for="playerName">Seu nome</label>

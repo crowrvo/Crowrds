@@ -1,6 +1,6 @@
-# Cartas — Multiplayer P2P (estilo UNO)
+# Crowrd — Cards & Corvo (multiplayer P2P estilo UNO)
 
-Jogo de cartas multiplayer para até 4 jogadores, 100% estático: não há
+Crowrd é um jogo de cartas multiplayer para até 4 jogadores, 100% estático: não há
 servidor de jogo. Quem cria a sala vira o **Host**, e o Host roda no
 navegador de quem criou. Os demais entram por link de convite e se conectam
 ao Host via **WebRTC** (PeerJS).

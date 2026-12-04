@@ -4,11 +4,12 @@ import StartScreen from './components/StartScreen.js';
 import LobbyScreen from './components/LobbyScreen.js';
 import GameScreen from './components/GameScreen.js';
 import VictoryScreen from './components/VictoryScreen.js';
+import CrowPet from './components/CrowPet.js';
 import ToastList from './components/ToastList.js';
 
 export default {
   name: 'App',
-  components: { StartScreen, LobbyScreen, GameScreen, VictoryScreen, ToastList },
+  components: { StartScreen, LobbyScreen, GameScreen, VictoryScreen, ToastList, CrowPet },
   setup() {
     const store = createGameStore();
 
@@ -61,6 +62,7 @@ export default {
         @back-to-start="backToStart"
       />
 
+      <CrowPet :screen="screen" :game="game" :lobby="lobby" :my-player-id="myPlayerId" :fx-event="fxEvent" />
       <ToastList :toasts="toasts" />
     </div>
   `

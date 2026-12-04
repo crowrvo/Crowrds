@@ -4,7 +4,7 @@
 // O acesso ao PeerJS (global carregado por vendor/peerjs.min.js) é preguiçoso
 // e só acontece aqui, para que o resto do código rode também em Node.
 
-export const PEER_PREFIX = 'unogame-v1-';
+export const PEER_PREFIX = 'crowrd-v1-';
 
 let iceServers = [
   { urls: 'stun:stun.l.google.com:19302' },

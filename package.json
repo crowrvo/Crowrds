@@ -1,5 +1,5 @@
 {
-  "name": "uno-lan-game",
+  "name": "crowrd",
   "version": "1.0.0",
   "description": "Jogo de cartas multiplayer P2P (UNO-like) estático, com Host no navegador via WebRTC",
   "type": "module",
