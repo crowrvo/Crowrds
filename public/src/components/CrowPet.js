@@ -1,6 +1,8 @@
 // public/src/components/CrowPet.js
-// Corvo narrador. Arte: PNG externo (assets/crow/crow.png) com fallback para
-// SVG inline original. Só observa props; não toca em lógica de jogo/host.
+// Corvo narrador (e zoador). Arte: PNG externo (assets/crow/crow.png) com
+// fallback para SVG inline. Só observa props; falas em ../crow/lines.js.
+import { pick } from '../crow/lines.js';
+
 const { ref, shallowRef, watch, computed, onMounted, onBeforeUnmount } = Vue;
 
 const STORE_KEY = 'crowrd-crow-hidden';
@@ -8,124 +10,20 @@ const SPEECH_MS = 2200;
 const MAX_QUEUE = 3;
 const IMG_IDLE = 'assets/crow/crow.png';
 const IMG_TALK = 'assets/crow/crow-talk.png';
+const SITUATION_GAP_MS = 6000; // anti-spam das zoeiras de situação
+const IDLE_FIRST_MS = 12000;
+const IDLE_STEPS_MS = [12000, 13000, 15000]; // cutucadas em 12s, 25s, 40s
+const IDLE_LOOP_MS = 20000;
+const SLOW_REACTION_MS = 600;
+const FAST_REACTION_MS = 250;
+const MANY_CARDS = 10;
+const DRAW_STREAK_AT = 3;
 
-const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+// Prioridades: UNO/vitória > carta especial > demora > situação > genérico.
+const PRIO = { generic: 1, situation: 2, idle: 3, special: 4, uno: 5 };
+
 const COLORS = { RED: 'VERMELHO', BLUE: 'AZUL', GREEN: 'VERDE', YELLOW: 'AMARELO' };
-
-const LINES = {
-  welcome: [
-    () => 'Crá! Bem-vindo ao Crowrd!',
-    () => 'Opa, chegou carne nova no ninho.',
-    () => 'Eu sou o Corvo. Eu vejo tudo. Tudo.',
-    () => 'Cria uma sala aí, vamos ver quem chora.'
-  ],
-  join: [
-    (n) => `${n} entrou. Mais uma vítima!`,
-    (n) => `Crá! ${n} chegou na área.`,
-    (n) => `${n} pousou no ninho.`
-  ],
-  leave: [
-    (n) => `${n} fugiu. Amarelou!`,
-    (n) => `${n} saiu. Já vai tarde.`,
-    (n) => `Tchau, ${n}. Crá!`
-  ],
-  start: [
-    () => 'Cartas na mesa. Bora!',
-    () => 'Que comecem os jogos, crá!',
-    () => 'Boa sorte. Vão precisar.'
-  ],
-  myTurn: [
-    () => 'Sua vez!',
-    () => 'Anda, é contigo!',
-    () => 'Crá! Joga logo, tô com sono.',
-    () => 'Tua vez, campeão.'
-  ],
-  play: [
-    (n, c) => `${n} jogou ${c}.`,
-    (n, c) => `${n} mandou ${c}. Ousado!`,
-    (n, c) => `Olha só, ${n} e ${c}.`,
-    (n, c) => `${n}: ${c}. Previsível.`
-  ],
-  chain: [
-    (n) => `${n} soltou uma cadeia! Crá!`,
-    (n) => `Cadeia do ${n}! Ninguém merece.`,
-    (n) => `${n} tá empilhando carta à vera!`
-  ],
-  debt: [
-    (n, d) => `+${d} acumulado! Quem aguenta?`,
-    (n, d) => `Dívida em ${d}. Crá, que maldade!`,
-    (n, d) => `${n} empilhou: já são +${d}!`,
-    (n, d) => `+${d} na conta. Pagou, não levou.`
-  ],
-  color: [
-    (n, c) => `Agora é ${c}!`,
-    (n, c) => `${n} quer ${c}. Mandão.`,
-    (n, c) => `Mudou pra ${c}, crá!`
-  ],
-  skip: [
-    () => 'Pulou! Alguém ficou chupando dedo.',
-    () => 'Pulou a vez. Que sofrência.',
-    () => 'Crá! Foi de base.'
-  ],
-  reverse: [
-    () => 'Inverteu! Tudo ao contrário.',
-    () => 'Voltando! Crá, que confusão.',
-    () => 'Sentido trocado. Tonto ainda?'
-  ],
-  draw: [
-    (n) => `${n} comprou. Sem carta, sem glória.`,
-    (n) => `${n} foi pescar.`,
-    (n) => `${n} na pescaria de novo.`
-  ],
-  drawMany: [
-    (n, k) => `${n} comprou ${k} cartas. Ai!`,
-    (n, k) => `${n} pescou ${k}. Mão cheia!`,
-    (n, k) => `Crá! ${n} levou ${k} cartas.`
-  ],
-  mercy: [
-    (n) => `Misericórdia pro ${n}! Sortudo.`,
-    (n) => `${n} se salvou. Corvo viu, corvo gostou.`,
-    (n) => `Milagre! ${n} escapou da dívida.`
-  ],
-  unoTaunt: [
-    () => 'UNO! Quem é mais rápido?',
-    () => 'Crá! Alguém grita UNO!',
-    () => 'Olho vivo! O desafio UNO vem aí.',
-    () => 'Reflexo, gente! UNO!'
-  ],
-  unoCaught: [
-    (n) => `Pego no pulo! +2 pro ${n}.`,
-    (n) => `${n} dormiu no ponto! +2.`,
-    (n) => `Crá! ${n} levou +2 cartas.`
-  ],
-  unoSafe: [
-    (n) => `${n} escapou!`,
-    (n) => `${n} se safou. Por hoje.`,
-    (n) => `Ninguém pegou ${n}. Que sorte.`
-  ],
-  win: [
-    (n) => `${n} venceu! Crá, parabéns!`,
-    (n) => `Fim de papo: ${n} ganhou!`,
-    (n) => `${n} limpou a mão. Respeito.`
-  ],
-  youWin: [
-    () => 'Você ganhou! Eu sabia. Mentira.',
-    () => 'Crá! Campeão, hein!',
-    () => 'Vitória sua! Já pode se gabar.'
-  ],
-  poke: [
-    () => 'Crá!',
-    () => 'Tá olhando o quê?',
-    () => 'Me dá uma semente.',
-    () => 'Cuidado com as penas!',
-    () => 'Eu só observo. E julgo.',
-    () => 'Quer uma dica? Joga a carta certa.'
-  ]
-};
-
-function say(kind, ...args) {
-  return pick(LINES[kind])(...args);
-}
+const DRAW_TYPES = ['DRAW_TWO', 'DRAW_FOUR'];
 
 export default {
   name: 'CrowPet',
@@ -151,10 +49,17 @@ export default {
     let current = null;
     let timer = null;
     let hopTimer = null;
+    let idleTimer = null;
+    let idleStage = 0;
     let lastDraw = null;
     let lastTurnPlayer = null;
     let lastScreen = null;
     let knownLobby = null;
+    let lastSituationAt = 0;
+    let debtTotal = 0; // dívida +2/+4 acumulada (rastreada pelos eventos)
+    let localChallenge = false;
+    let prevCounts = null;
+    const drawStreak = {}; // playerId -> compras seguidas
 
     const nameOf = (id) => {
       if (id === props.myPlayerId) return 'Você';
@@ -162,6 +67,8 @@ export default {
         || (props.lobby.players || []).find((x) => x.id === id);
       return (p && p.name) || 'Alguém';
     };
+    // Versão para meio de frase ("você" minúsculo).
+    const midName = (id) => (id === props.myPlayerId ? 'você' : nameOf(id));
 
     function cardName(c) {
       if (!c) return 'uma carta';
@@ -175,6 +82,15 @@ export default {
         case 'DRAW_FOUR': return 'um +4';
         default: return 'uma carta';
       }
+    }
+
+    // Quem fica sem jogar num Pular: o vizinho do jogador na direção atual.
+    function skipVictim(p) {
+      const players = props.game.players || [];
+      const i = players.findIndex((x) => x.id === p.playerId);
+      if (i < 0 || !players.length) return p.nextPlayerId;
+      const dir = p.direction === -1 ? -1 : 1;
+      return players[(i + dir + players.length) % players.length].id;
     }
 
     function doHop() {
@@ -197,10 +113,9 @@ export default {
       timer = setTimeout(next, SPEECH_MS);
     }
 
-    // prio: 3 = UNO/vitória, 2 = +2/+4, 1 = resto.
-    function enqueue(txt, prio = 1, strong = false) {
+    function enqueue(txt, prio = PRIO.generic, strong = false) {
       if (muted.value || !txt) return;
-      const item = { text: txt, prio, strong: strong || prio >= 2 };
+      const item = { text: txt, prio, strong: strong || prio >= PRIO.special };
       if (current && prio > current.prio) {
         queue = queue.filter((q) => q.prio >= prio);
         queue.unshift(item);
@@ -218,56 +133,174 @@ export default {
       if (!current) next();
     }
 
+    // Zoeira de situação: no máximo 1 a cada SITUATION_GAP_MS.
+    function situation(txt) {
+      const now = Date.now();
+      if (!txt || now - lastSituationAt < SITUATION_GAP_MS) return;
+      lastSituationAt = now;
+      enqueue(txt, PRIO.situation);
+    }
+
+    // ---- demora para jogar ----
+    function idleActive() {
+      return props.screen === 'game' && !!props.game.currentPlayerId
+        && !props.game.winnerId && !props.game.unoChallenge && !localChallenge;
+    }
+
+    function stopIdle() { clearTimeout(idleTimer); idleTimer = null; }
+
+    function scheduleIdle(ms) {
+      stopIdle();
+      idleTimer = setTimeout(onIdle, ms);
+    }
+
+    function resetIdle() {
+      idleStage = 0;
+      if (idleActive()) scheduleIdle(IDLE_FIRST_MS);
+      else stopIdle();
+    }
+
+    function onIdle() {
+      idleTimer = null;
+      if (!idleActive()) return;
+      idleStage += 1;
+      const g = props.game;
+      let line;
+      if (g.pendingColorChoice) {
+        const id = g.pendingColorChoice;
+        line = id === props.myPlayerId ? pick('colorIdleMe') : pick('colorIdle', { nome: nameOf(id) });
+      } else {
+        const id = g.currentPlayerId;
+        const key = (id === props.myPlayerId ? 'idleMe' : 'idle') + (idleStage >= 4 ? 'Loop' : idleStage);
+        line = pick(key, { nome: nameOf(id) });
+      }
+      enqueue(line, PRIO.idle);
+      scheduleIdle(IDLE_STEPS_MS[idleStage] ?? IDLE_LOOP_MS);
+    }
+
     function flushDraw() {
       if (!lastDraw) return;
       const d = lastDraw;
       lastDraw = null;
       clearTimeout(d.t);
-      enqueue(d.count > 1 ? say('drawMany', nameOf(d.playerId), d.count) : say('draw', nameOf(d.playerId)), 1);
+      const vars = { nome: nameOf(d.playerId), n: d.count };
+      if (d.count >= 4) enqueue(pick('debtTaken', vars), PRIO.special, true);
+      else if (d.count > 1) enqueue(pick('drawMany', vars), PRIO.generic);
+      else enqueue(pick('draw', vars), PRIO.generic);
+    }
+
+    function onPlayed(p, isChain) {
+      const cards = p.cards || [];
+      const c = cards[0];
+      const nome = nameOf(p.playerId);
+      drawStreak[p.playerId] = 0;
+      if (isChain) {
+        enqueue(pick('chain', { nome, n: cards.length }), PRIO.special, true);
+        return;
+      }
+      if (!c) return;
+      if (c.type === 'SKIP') {
+        enqueue(pick('skip', { nome, vitima: midName(skipVictim(p)) }), PRIO.special, true);
+      } else if (c.type === 'REVERSE') {
+        enqueue(pick('reverse', { nome, vitima: midName(p.nextPlayerId) }), PRIO.special, true);
+      } else if (DRAW_TYPES.includes(c.type)) {
+        // Se já havia dívida, DEBT_STACKED narra a escalada.
+        if (debtTotal === 0) {
+          enqueue(pick(c.type === 'DRAW_FOUR' ? 'drawFour' : 'drawTwo', { nome, vitima: midName(p.nextPlayerId) }), PRIO.special, true);
+        }
+      } else if (c.type === 'WILD') {
+        enqueue(pick('wild', { nome }), PRIO.special, true);
+      } else {
+        enqueue(pick('play', { nome, carta: cardName(c) }), PRIO.generic);
+      }
+    }
+
+    function onUnoResult(p) {
+      const nome = nameOf(p.targetId);
+      enqueue(p.outcome === 'PENALIZED' ? pick('unoCaught', { nome }) : pick('unoSafe', { nome }), PRIO.uno);
+      const results = p.results || [];
+      const fs = results.find((r) => r.falseStart);
+      if (fs) {
+        enqueue(pick('unoFalseStart', { nome: nameOf(fs.playerId) }), PRIO.uno);
+        return;
+      }
+      const valid = results.filter((r) => typeof r.reactionMs === 'number');
+      if (!valid.length) return;
+      const best = valid.reduce((a, b) => (b.reactionMs < a.reactionMs ? b : a));
+      const vars = { nome: nameOf(best.playerId), n: Math.round(best.reactionMs) };
+      if (best.reactionMs > SLOW_REACTION_MS) enqueue(pick('unoSlow', vars), PRIO.uno);
+      else if (best.reactionMs < FAST_REACTION_MS) enqueue(pick('unoFast', vars), PRIO.uno);
+    }
+
+    function onVictory(p) {
+      const losers = (props.game.players || []).filter((x) => x.id !== p.winnerId);
+      const worst = losers.reduce((a, b) => (!a || (b.cardCount || 0) > (a.cardCount || 0) ? b : a), null);
+      const vitima = worst ? midName(worst.id) : 'o resto';
+      enqueue(p.winnerId === props.myPlayerId
+        ? pick('youWin', { vitima })
+        : pick('win', { nome: nameOf(p.winnerId), vitima }), PRIO.uno);
     }
 
     function onFx(fx) {
       if (!fx) return;
       const p = fx.payload || {};
       if (fx.type !== 'CARD_DRAWN') flushDraw();
+      // Qualquer jogada/compra reinicia a contagem de demora.
+      if (['CARD_PLAYED', 'CHAIN_PLAYED', 'COLOR_CHOSEN', 'MERCY_DRAW', 'CARD_DRAWN'].includes(fx.type)) resetIdle();
       switch (fx.type) {
-        case 'CARD_PLAYED': {
-          const c = (p.cards || [])[0];
-          const n = nameOf(p.playerId);
-          if (c && c.type === 'SKIP') enqueue(say('skip'), 1, true);
-          else if (c && c.type === 'REVERSE') enqueue(say('reverse'), 1, true);
-          else if (c && (c.type === 'DRAW_TWO' || c.type === 'DRAW_FOUR')) { /* DEBT_STACKED narra */ }
-          else enqueue(say('play', n, cardName(c)), 1);
+        case 'CARD_PLAYED':
+          onPlayed(p, false);
+          break;
+        case 'CHAIN_PLAYED':
+          onPlayed(p, true);
+          break;
+        case 'DEBT_STACKED': {
+          const total = p.pendingDraw || 0;
+          const stacked = debtTotal > 0;
+          debtTotal = total;
+          if (!stacked) break; // 1ª carta da dívida: narrada em CARD_PLAYED
+          const key = total >= 8 ? 'debt8' : total >= 6 ? 'debt6' : 'debt4';
+          enqueue(pick(key, { nome: nameOf(p.playerId), n: total }), PRIO.special, true);
           break;
         }
-        case 'CHAIN_PLAYED':
-          enqueue(say('chain', nameOf(p.playerId)), 1, true);
-          break;
-        case 'DEBT_STACKED':
-          enqueue(say('debt', nameOf(p.playerId), p.pendingDraw), 2);
-          break;
         case 'COLOR_CHOSEN':
-          enqueue(say('color', nameOf(p.playerId), COLORS[p.color] || String(p.color || '').toUpperCase()), 1, true);
+          enqueue(pick('color', { nome: nameOf(p.playerId), cor: COLORS[p.color] || String(p.color || '').toUpperCase() }), PRIO.special, true);
           break;
         case 'MERCY_DRAW':
-          enqueue(say('mercy', nameOf(p.playerId)), 1, true);
+          debtTotal = 0;
+          enqueue(pick('mercy', { nome: nameOf(p.playerId) }), PRIO.generic, true);
           break;
         case 'CARD_DRAWN': {
           const same = lastDraw && lastDraw.playerId === p.playerId;
           if (lastDraw && !same) flushDraw();
-          const count = (same && lastDraw ? lastDraw.count : 0) + (p.count || 1);
+          const added = p.count || 1;
+          const count = (same && lastDraw ? lastDraw.count : 0) + added;
           if (lastDraw) clearTimeout(lastDraw.t);
           lastDraw = { playerId: p.playerId, count, t: setTimeout(flushDraw, 700) };
+          if (added > 1) {
+            debtTotal = 0; // pagou a dívida
+          } else {
+            const s = (drawStreak[p.playerId] || 0) + 1;
+            drawStreak[p.playerId] = s;
+            if (s >= DRAW_STREAK_AT && (s - DRAW_STREAK_AT) % 2 === 0) {
+              situation(pick('drawStreak', { nome: nameOf(p.playerId), n: s }));
+            }
+          }
           break;
         }
         case 'UNO_CHALLENGE':
-          enqueue(say('unoTaunt'), 3);
+          localChallenge = true;
+          stopIdle();
+          enqueue(pick('unoTaunt'), PRIO.uno);
           break;
         case 'UNO_RESULT':
-          enqueue(p.outcome === 'PENALIZED' ? say('unoCaught', nameOf(p.targetId)) : say('unoSafe', nameOf(p.targetId)), 3);
+          localChallenge = false;
+          onUnoResult(p);
+          resetIdle();
           break;
         case 'VICTORY':
-          enqueue(p.winnerId === props.myPlayerId ? say('youWin') : say('win', nameOf(p.winnerId)), 3);
+          stopIdle();
+          onVictory(p);
           break;
         default:
       }
@@ -276,25 +309,59 @@ export default {
     watch(() => props.fxEvent && props.fxEvent.seq, () => onFx(props.fxEvent));
 
     watch(() => props.game.currentPlayerId, (id) => {
-      if (props.screen !== 'game' || id === lastTurnPlayer) return;
+      if (props.screen !== 'game') return;
+      resetIdle();
+      if (id === lastTurnPlayer) return;
       lastTurnPlayer = id;
-      if (id && id === props.myPlayerId) enqueue(say('myTurn'), 1);
+      if (id && id === props.myPlayerId) {
+        const good = (props.game.myHand || []).some((c) => c.type !== 'NUMBER');
+        enqueue(pick(good && Math.random() < 0.5 ? 'myTurnGood' : 'myTurn'), PRIO.generic);
+      }
+    });
+
+    watch(() => !!props.game.unoChallenge, () => resetIdle());
+    watch(() => props.game.pendingColorChoice, () => resetIdle());
+
+    // Situação das mãos: muitas cartas / chegando a 2.
+    watch(() => (props.game.players || []).map((p) => `${p.id}:${p.cardCount}`).join(','), () => {
+      const players = props.game.players || [];
+      const counts = {};
+      players.forEach((p) => { counts[p.id] = p.cardCount; });
+      const before = prevCounts;
+      prevCounts = counts;
+      if (!before || props.screen !== 'game') return;
+      players.forEach((p) => {
+        const prev = before[p.id];
+        if (prev === undefined) return;
+        if (p.cardCount >= MANY_CARDS && prev < MANY_CARDS) {
+          situation(pick('manyCards', { nome: nameOf(p.id), n: p.cardCount }));
+        } else if (p.cardCount === 2 && prev > 2) {
+          situation(pick('twoCards', { nome: nameOf(p.id) }));
+        }
+      });
     });
 
     watch(() => props.screen, (s) => {
       if (s === lastScreen) return;
       const prev = lastScreen;
       lastScreen = s;
-      if (s === 'start' && prev === null) setTimeout(() => enqueue(say('welcome'), 1, true), 600);
-      if (s === 'game') { lastTurnPlayer = null; enqueue(say('start'), 1, true); }
+      if (s === 'start' && prev === null) setTimeout(() => enqueue(pick('welcome'), PRIO.generic, true), 600);
+      if (s === 'game') {
+        lastTurnPlayer = null;
+        debtTotal = 0;
+        prevCounts = null;
+        Object.keys(drawStreak).forEach((k) => delete drawStreak[k]);
+        enqueue(pick('start'), PRIO.generic, true);
+      }
       if (s === 'lobby') knownLobby = null;
+      resetIdle(); // pausa fora de 'game', reinicia ao entrar
     }, { immediate: true });
 
     watch(() => (props.lobby.players || []).map((p) => `${p.id}|${p.name}`).join(','), () => {
       const ids = new Map((props.lobby.players || []).map((p) => [p.id, p.name]));
       if (knownLobby && props.screen === 'lobby') {
-        ids.forEach((name, id) => { if (!knownLobby.has(id) && id !== props.myPlayerId) enqueue(say('join', name), 1); });
-        knownLobby.forEach((name, id) => { if (!ids.has(id)) enqueue(say('leave', name), 1); });
+        ids.forEach((name, id) => { if (!knownLobby.has(id) && id !== props.myPlayerId) enqueue(pick('join', { nome: name }), PRIO.generic); });
+        knownLobby.forEach((name, id) => { if (!ids.has(id)) enqueue(pick('leave', { nome: name }), PRIO.generic); });
       }
       knownLobby = ids;
     });
@@ -313,15 +380,24 @@ export default {
       resetSpeech();
     }
 
+    // Clique: frase aleatória; no jogo, às vezes zoa quem lidera / quem perde.
     function poke() {
       if (muted.value) return;
       doHop();
       resetSpeech();
-      enqueue(say('poke'), 1);
+      const players = props.screen === 'game' ? (props.game.players || []).filter((p) => typeof p.cardCount === 'number') : [];
+      if (players.length > 1 && Math.random() < 0.5) {
+        const sorted = [...players].sort((a, b) => a.cardCount - b.cardCount);
+        const leader = Math.random() < 0.5;
+        const p = leader ? sorted[0] : sorted[sorted.length - 1];
+        enqueue(pick(leader ? 'pokeLeader' : 'pokeLoser', { nome: nameOf(p.id), n: p.cardCount }), PRIO.generic);
+        return;
+      }
+      enqueue(pick('poke'), PRIO.generic);
     }
 
     onBeforeUnmount(() => {
-      clearTimeout(timer); clearTimeout(hopTimer);
+      clearTimeout(timer); clearTimeout(hopTimer); stopIdle();
       if (lastDraw) clearTimeout(lastDraw.t);
     });
 
