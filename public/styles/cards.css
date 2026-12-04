@@ -1,0 +1,107 @@
+.card {
+  width: 68px;
+  height: 100px;
+  border-radius: 12px;
+  border: 2px solid rgba(255,255,255,0.15);
+  box-shadow: 0 6px 14px rgba(0,0,0,0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  font-weight: 800;
+  font-size: 1.4rem;
+  color: white;
+  user-select: none;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, margin 0.15s ease;
+}
+
+.hand .card {
+  margin-left: -22px;
+  cursor: pointer;
+}
+.hand .card:first-child { margin-left: 0; }
+.hand .card:hover {
+  transform: translateY(-14px);
+  box-shadow: 0 12px 24px rgba(0,0,0,0.5);
+  z-index: 5;
+}
+.hand .card.selected {
+  transform: translateY(-18px);
+  box-shadow: 0 0 0 3px var(--accent-2), 0 12px 24px rgba(0,0,0,0.5);
+  z-index: 6;
+}
+.hand .card.disabled { filter: grayscale(0.6) brightness(0.6); }
+
+.card-red { background: linear-gradient(160deg, #ff6b6b, #d6293e); }
+.card-blue { background: linear-gradient(160deg, #5b9dff, #234ed1); }
+.card-green { background: linear-gradient(160deg, #4ade80, #16803a); }
+.card-yellow { background: linear-gradient(160deg, #fde047, #ca9a04); color: #23230a; }
+.card-wild {
+  background: conic-gradient(from 0deg, var(--red), var(--yellow), var(--green), var(--blue), var(--red));
+}
+
+.card.small {
+  width: 34px;
+  height: 50px;
+  font-size: 0.9rem;
+}
+.card.small .corner { font-size: 0.5rem; }
+
+.card-back {
+  background:
+    repeating-linear-gradient(45deg, #3a2fae, #3a2fae 6px, #4b3fd6 6px, #4b3fd6 12px);
+  border: 2px solid rgba(255,255,255,0.2);
+}
+.card-back::after {
+  content: '★';
+  color: rgba(255,255,255,0.85);
+  font-size: 1.2rem;
+}
+
+.card .corner {
+  position: absolute;
+  top: 4px;
+  left: 6px;
+  font-size: 0.7rem;
+  opacity: 0.85;
+}
+
+.hand .card { animation: card-pop 0.3s ease-out; }
+.hand .card:active { transform: translateY(-8px) scale(0.97); }
+@keyframes card-pop {
+  0% { transform: scale(0.6) translateY(20px); opacity: 0; }
+  70% { transform: scale(1.06); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+@media (max-width: 700px) {
+  .card { width: 56px; height: 82px; font-size: 1.2rem; border-radius: 10px; }
+  .hand .card { margin-left: -26px; }
+  .hand .card:hover { transform: none; }
+  .hand .card.selected { transform: translateY(-16px); }
+  .card.small { width: 28px; height: 42px; font-size: 0.8rem; }
+  .opponent .hidden-cards .card { width: 22px; height: 32px; margin-left: -12px; }
+}
+
+.card.playing {
+  animation: play-card 0.35s ease forwards;
+}
+.card.drawing {
+  animation: draw-card 0.35s ease;
+}
+.card.mercy-glow {
+  animation: mercy-glow 0.9s ease;
+}
+
+@keyframes play-card {
+  0% { transform: translateY(0) scale(1); opacity: 1; }
+  100% { transform: translateY(-60px) scale(0.9); opacity: 0; }
+}
+@keyframes draw-card {
+  0% { transform: translateY(-40px) scale(0.8); opacity: 0; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+@keyframes mercy-glow {
+  0%, 100% { box-shadow: 0 6px 14px rgba(0,0,0,0.4); }
+  50% { box-shadow: 0 0 24px 6px rgba(79,209,197,0.7); }
+}
